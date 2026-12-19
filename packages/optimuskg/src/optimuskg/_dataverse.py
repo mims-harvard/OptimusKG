@@ -16,6 +16,7 @@ _CHUNK = 1 << 20  # 1 MiB
 # Identify the client explicitly when communicating with Dataverse.
 _HEADERS = {"User-Agent": "optimuskg-python-client"}
 
+
 class _DataFilePayload(TypedDict):
     """Minimal fields we read from a Dataverse ``dataFile`` entry."""
 

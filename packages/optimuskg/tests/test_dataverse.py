@@ -8,7 +8,6 @@ from unittest.mock import MagicMock
 
 import polars as pl
 import pytest
-
 from optimuskg import _config, _dataverse
 
 
@@ -138,6 +137,7 @@ def test_cache_path_includes_doi_and_version(mock_requests: MagicMock) -> None:
     assert rel.parts[-2] == "1.0"
     assert "10_7910" in rel.parts[-3]
 
+
 def test_fetch_metadata_sends_user_agent(
     mock_requests: MagicMock,
 ) -> None:
@@ -145,15 +145,15 @@ def test_fetch_metadata_sends_user_agent(
     _dataverse.fetch_metadata()
 
     metadata_calls = [
-        c for c in mock_requests.call_args_list
-        if "/api/datasets/" in c.args[0]
+        c for c in mock_requests.call_args_list if "/api/datasets/" in c.args[0]
     ]
 
     assert len(metadata_calls) == 1
     assert metadata_calls[0].kwargs["headers"]["User-Agent"] == (
         "optimuskg-python-client"
     )
-    
+
+
 def test_download_sends_user_agent(
     mock_requests: MagicMock,
 ) -> None:
@@ -161,11 +161,8 @@ def test_download_sends_user_agent(
     _dataverse.download("nodes/gene.parquet")
 
     file_calls = [
-        c for c in mock_requests.call_args_list
-        if "/api/access/datafile/" in c.args[0]
+        c for c in mock_requests.call_args_list if "/api/access/datafile/" in c.args[0]
     ]
 
     assert len(file_calls) == 1
-    assert file_calls[0].kwargs["headers"]["User-Agent"] == (
-        "optimuskg-python-client"
-    )
+    assert file_calls[0].kwargs["headers"]["User-Agent"] == ("optimuskg-python-client")
