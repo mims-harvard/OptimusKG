@@ -15,8 +15,6 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-    outputs:
-      should-publish: ${{ steps.tag_check.outputs.exists == 'false' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -52,9 +50,32 @@ jobs:
           prerelease: false
 
   publish:
-    name: Publish client
+    name: Publish client to PyPI
     needs: release
-    if: needs.release.outputs.should-publish == 'true'
-    uses: ./.github/workflows/publish-pypi.yml
-    with:
-      package-dir: packages/optimuskg
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/p/optimuskg
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      PACKAGE_DIR: packages/optimuskg
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Check if local version is greater than PyPI
+        id: version_check
+        uses: maybe-hello-world/pyproject-check-version@v4
+        with:
+          pyproject-path: ${{ env.PACKAGE_DIR }}/pyproject.toml
+
+      - name: Build and publish to PyPI
+        if: steps.version_check.outputs.local_version_is_higher == 'true'
+        run: |
+          uv build "${PACKAGE_DIR}"
+          uv publish "${PACKAGE_DIR}"/dist/*.whl "${PACKAGE_DIR}"/dist/*.tar.gz

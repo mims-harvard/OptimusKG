@@ -10,7 +10,7 @@ from optimuskg._config import (
 )
 from optimuskg.api import get_file, load_graph, load_networkx, load_parquet
 
-__version__ = "0.1.0"
+__version__ = "1.0.1"
 
 __all__ = [
     "__version__",
