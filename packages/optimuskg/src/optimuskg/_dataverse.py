@@ -13,6 +13,9 @@ from optimuskg._paths import to_relative
 
 _CHUNK = 1 << 20  # 1 MiB
 
+# Identify the client explicitly when communicating with Dataverse.
+_HEADERS = {"User-Agent": "optimuskg-python-client"}
+
 
 class _DataFilePayload(TypedDict):
     """Minimal fields we read from a Dataverse ``dataFile`` entry."""
@@ -71,7 +74,7 @@ def fetch_metadata(*, force: bool = False) -> DatasetMetadata:
         return _metadata_cache[key]
 
     url = f"{server}/api/datasets/:persistentId/"
-    resp = requests.get(url, params={"persistentId": doi}, timeout=60)
+    resp = requests.get(url, params={"persistentId": doi}, headers=_HEADERS, timeout=60)
     resp.raise_for_status()
     latest = cast(_VersionPayload, resp.json()["data"]["latestVersion"])
 
@@ -129,7 +132,7 @@ def download(relative_path: str, *, force: bool = False) -> Path:
 
     local_path.parent.mkdir(parents=True, exist_ok=True)
     url = f"{_config.get_server()}/api/access/datafile/{entry.id}"
-    with requests.get(url, stream=True, timeout=300) as resp:
+    with requests.get(url, headers=_HEADERS, stream=True, timeout=300) as resp:
         resp.raise_for_status()
         tmp = local_path.with_suffix(local_path.suffix + ".part")
         with tmp.open("wb") as fh:
