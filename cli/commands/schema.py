@@ -184,18 +184,18 @@ def _process_schema(  # noqa: PLR0911
     if dry_run:
         return "updated", "Would update schema (dry-run)"
 
-    new_config: dict[str, Any] = {
-        ds_name: {
-            "type": "optimuskg.datasets.polars.ParquetDataset",
-            "filepath": filepath,
-            "load_args": {"schema": new_schema},
-        }
+    # Earlier entries in the same file may already have new checksums.
+    catalog = _load_yaml(yaml_path)
+    if not catalog or ds_name not in catalog:
+        return "error", f"Dataset no longer in catalog: {ds_name}"
+
+    # YAML aliases can share both the entry and its load arguments.
+    entry = catalog[ds_name]
+    catalog[ds_name] = {
+        **entry,
+        "load_args": {**entry.get("load_args", {}), "schema": new_schema},
     }
-
-    if "metadata" in ds_config:
-        new_config[ds_name]["metadata"] = ds_config["metadata"]
-
-    _write_yaml(new_config, yaml_path)
+    _write_yaml(catalog, yaml_path)
     return "updated", None
 
 
